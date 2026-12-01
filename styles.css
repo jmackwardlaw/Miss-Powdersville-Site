@@ -146,13 +146,13 @@ p{margin:0 0 1.1em}
 #support .cta-row{justify-content:center}
 
 /* ── donate ── */
-.donate{max-width:360px;margin:36px auto 28px}
+/* ponytail: flyer shown whole, so the QR renders small — the wrapping link
+   opens the 1024px original, which is what people actually scan from. */
+.donate{max-width:480px;margin:32px auto 28px}
 .donate img{
   width:100%;height:auto;
-  /* clips the flyer's glitter corners off the card */
-  border-radius:16px;
-  border:1px solid var(--rule);
-  box-shadow:0 8px 28px rgba(123,26,66,.14);
+  border-radius:10px;
+  box-shadow:0 10px 32px rgba(123,26,66,.18);
 }
 .donate-note{margin:18px 0 0;font-size:.88rem;line-height:1.55;color:var(--muted)}
 

@@ -16,12 +16,15 @@ Until those exist the slots show a pink gradient with the alt text. Site still w
 
 ## Before publishing — open items
 
-1. **Donation QR is live.** `images/zelle-qr.png` is cropped from the printed flyer —
-   Fran Broome's personal Zelle account, shown with a disclaimer line in the page.
+1. **Donation flyer is live.** `images/support-flyer.webp` is the full printed flyer
+   (Fran Broome's personal Zelle account). Served at its native 1024x1536 on purpose:
+   shown whole, the QR only renders ~95px wide on a phone, which is marginal to scan,
+   so the image is wrapped in a link to itself — tapping opens it full size. Don't
+   downscale the file without re-checking that the code still scans.
    Known trade-offs, accepted: Zelle payments are not reversible, and a public QR
    can be screenshotted and re-posted with a swapped code. Worth periodically
-   searching for the image elsewhere, and re-cropping from the original flyer if
-   the account ever changes.
+   searching for the image elsewhere, and re-exporting from the original flyer if
+   the account ever changes. Source flyer: `QR Code.docx`.
 2. **Statistics need citations.** `#numbers` has a `Sources:` line that is empty.
    Fill it in from DAODAS, America's Health Rankings, SC DPH, and NSDUH.
    Judges and reporters will ask.
