@@ -145,6 +145,17 @@ p{margin:0 0 1.1em}
 .fineprint{font-family:"Playfair Display",serif;font-style:italic;color:var(--muted);margin-top:2em}
 #support .cta-row{justify-content:center}
 
+/* ── donate ── */
+.donate{max-width:360px;margin:36px auto 28px}
+.donate img{
+  width:100%;height:auto;
+  /* clips the flyer's glitter corners off the card */
+  border-radius:16px;
+  border:1px solid var(--rule);
+  box-shadow:0 8px 28px rgba(123,26,66,.14);
+}
+.donate-note{margin:18px 0 0;font-size:.88rem;line-height:1.55;color:var(--muted)}
+
 /* ── footer ── */
 footer{background:var(--burgundy-dk);color:#fff;padding:48px 0;text-align:center}
 .footer-name{font-family:"Playfair Display",serif;font-size:1.2rem;margin-bottom:.8em}

@@ -16,11 +16,12 @@ Until those exist the slots show a pink gradient with the alt text. Site still w
 
 ## Before publishing — open items
 
-1. **Donation method.** The flyer uses a personal Zelle QR on Fran Broome's account.
-   Zelle has no purchase protection and no refunds, the QR is trivially swapped by
-   anyone who screenshots the page, and the flyer shows a partial phone number.
-   Safer: a sponsorship email (current behavior), or a Venmo/PayPal page with the
-   display name visible. Decide before putting a QR image on a public URL.
+1. **Donation QR is live.** `images/zelle-qr.png` is cropped from the printed flyer —
+   Fran Broome's personal Zelle account, shown with a disclaimer line in the page.
+   Known trade-offs, accepted: Zelle payments are not reversible, and a public QR
+   can be screenshotted and re-posted with a swapped code. Worth periodically
+   searching for the image elsewhere, and re-cropping from the original flyer if
+   the account ever changes.
 2. **Statistics need citations.** `#numbers` has a `Sources:` line that is empty.
    Fill it in from DAODAS, America's Health Rankings, SC DPH, and NSDUH.
    Judges and reporters will ask.
