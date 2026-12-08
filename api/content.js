@@ -42,18 +42,31 @@ async function verifyGoogleToken(token) {
   return { email: String(data.email).toLowerCase(), name: data.name || "" };
 }
 
+/* Vercel's Blob integration hands functions either a read/write token or a
+   store id plus an OIDC token, depending on when the store was connected.
+   The SDK understands both, so just check that one of them is present. */
+function hasStorage() {
+  return !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
+const EMPTY = { text: {}, appearances: [], admins: [] };
+
 async function readContent() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  if (!hasStorage()) return { content: EMPTY, ok: false, error: "No Blob store is connected." };
   try {
     const found = await list({ prefix: BLOB_PATH, limit: 1 });
     const blob = (found.blobs || []).find(function (b) { return b.pathname === BLOB_PATH; });
-    if (!blob) return { text: {}, appearances: [], admins: [] };
+    if (!blob) return { content: EMPTY, ok: true, error: null }; // store reachable, nothing saved yet
     const r = await fetch(blob.url + "?t=" + Date.now());
-    if (!r.ok) return { text: {}, appearances: [], admins: [] };
+    if (!r.ok) return { content: EMPTY, ok: true, error: null };
     const parsed = await r.json();
-    return parsed && typeof parsed === "object" ? parsed : { text: {}, appearances: [], admins: [] };
+    return {
+      content: parsed && typeof parsed === "object" ? parsed : EMPTY,
+      ok: true,
+      error: null
+    };
   } catch (e) {
-    return { text: {}, appearances: [], admins: [] };
+    return { content: EMPTY, ok: false, error: e && e.message ? e.message : String(e) };
   }
 }
 
@@ -105,16 +118,20 @@ function cleanText(input) {
 }
 
 module.exports = async function handler(req, res) {
-  const stored = await readContent();
+  const read = await readContent();
+  const stored = read.content;
 
   if (req.method === "GET") {
-    const base = stored || { text: {}, appearances: [] };
+    const base = stored;
     const publicContent = {
       text: base.text || {},
       appearances: Array.isArray(base.appearances) ? base.appearances : [],
       // Public by design: an OAuth client ID is not a secret, and /admin
       // needs it before anyone has signed in.
-      googleClientId: process.env.GOOGLE_CLIENT_ID || ""
+      googleClientId: process.env.GOOGLE_CLIENT_ID || "",
+      // Infrastructure health, not data. Lets /admin warn before someone
+      // types out a long edit that cannot be saved.
+      storageOk: read.ok
     };
 
     // Admin UI asks for the full picture, including who can edit.
@@ -130,7 +147,8 @@ module.exports = async function handler(req, res) {
               admins: (stored && stored.admins) || [],
               role: role,
               email: who.email,
-              storageReady: !!process.env.BLOB_READ_WRITE_TOKEN
+              storageReady: read.ok,
+              storageError: read.error
             })
           );
         }
@@ -154,7 +172,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    if (!hasStorage()) {
       return res.status(503).json({
         error:
           "Storage is not connected yet. In Vercel, open the project's Storage tab and connect the 'miss-powdersville-content' Blob store, then redeploy."
