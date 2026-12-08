@@ -125,6 +125,7 @@ p{margin:0 0 1.1em}
 .facts-cols ul{margin:0;padding-left:20px}
 .facts-cols li{margin-bottom:.7em}
 .sources{margin-top:40px;font-size:.82rem;color:var(--muted);font-style:italic}
+.sources:empty{display:none}
 
 /* ── appearances ── */
 .appearances{display:grid;gap:16px;grid-template-columns:1fr;margin-top:32px}

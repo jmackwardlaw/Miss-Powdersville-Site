@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Edit the site — Miss Powdersville</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- ───── signed out ───── -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <p class="gate-crown">♕</p>
+    <h1>Miss Powdersville</h1>
+    <p class="gate-sub">Sign in to update the website.</p>
+    <div id="gsi-button"></div>
+    <p id="gate-msg" class="gate-msg" role="status"></p>
+    <p class="gate-hint">Use the Google account that was approved for you.</p>
+  </div>
+</div>
+
+<!-- ───── signed in ───── -->
+<div id="app" hidden>
+  <header class="bar">
+    <div class="bar-left">
+      <strong>Miss Powdersville</strong>
+      <span class="who" id="who"></span>
+    </div>
+    <div class="bar-right">
+      <a class="link" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button type="button" class="link" id="signout">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" class="tab is-on" data-tab="appearances">Appearances</button>
+    <button type="button" class="tab" data-tab="text">Page wording</button>
+    <button type="button" class="tab" data-tab="people" id="tab-people" hidden>Who can edit</button>
+  </nav>
+
+  <main class="panels">
+
+    <section class="panel is-on" data-panel="appearances">
+      <h2>Upcoming appearances</h2>
+      <p class="help">Add every event where Mattison will appear. Past dates disappear from the website on their own — you don't have to delete them.</p>
+      <div id="appearances"></div>
+      <button type="button" class="btn-add" id="add-appearance">+ Add an appearance</button>
+    </section>
+
+    <section class="panel" data-panel="text">
+      <h2>Page wording</h2>
+      <p class="help">Change any wording on the website. Select text and use <strong>B</strong> or <strong>I</strong> to make it bold or italic. Click a section heading to open it.</p>
+      <div id="text-groups"></div>
+    </section>
+
+    <section class="panel" data-panel="people">
+      <h2>Who can edit</h2>
+      <p class="help">These Google accounts can sign in and change the website. Add the full email address.</p>
+      <div id="people"></div>
+      <button type="button" class="btn-add" id="add-person">+ Add someone</button>
+    </section>
+
+  </main>
+
+  <div class="savebar">
+    <span id="save-msg" class="save-msg" role="status"></span>
+    <button type="button" id="save" class="btn-save">Save changes</button>
+  </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="admin.js" defer></script>
+</body>
+</html>
