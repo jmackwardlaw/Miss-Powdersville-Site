@@ -37,5 +37,57 @@ Until those exist the slots show a pink gradient with the alt text. Site still w
 5. **Partner orgs** (Love Well Ministries, The Bridge Center) are named but not
    linked. Get their URLs and permission to list them.
 
+## The /admin editor
+
+`https://misspowdersville2027.com/admin` — sign in with Google, edit the
+appearances list and any wording on the page.
+
+How it fits together:
+- `admin/` is the editor. It reads the field list out of `index.html` at runtime
+  by looking for `data-edit` / `data-label` attributes, so **the page is the only
+  place the editable fields are defined**. Add `data-edit="some.key"
+  data-label="Friendly name"` to any element and it shows up in the editor by itself.
+- `api/content.js` is the only server code. GET is public (the live page reads it);
+  POST requires a Google sign-in whose email is on the approved list.
+- Saved content lives in a Vercel Blob called `content.json`. Only wording that
+  actually differs from `index.html` is stored, so untouched copy keeps rendering
+  straight from the HTML.
+- Stored HTML is sanitized on write *and* again on render, down to
+  strong/em/b/i/br/a. This page carries a donation QR; a compromised editor
+  account must not be able to inject script.
+
+### Still to set up
+
+**1. Google sign-in** (nothing works until this is done)
+- In <https://console.cloud.google.com> create a project.
+- *APIs & Services → OAuth consent screen*: External, fill in app name and
+  support email. Then either add both approved addresses as **Test users**, or
+  click **Publish app** — the only scopes used are email/profile, which need no
+  Google review.
+- *Credentials → Create credentials → OAuth client ID → Web application.*
+  Authorized JavaScript origins (all three):
+  - `https://www.misspowdersville2027.com`
+  - `https://misspowdersville2027.com`
+  - `https://miss-powdersville-site.vercel.app`
+  No redirect URIs are needed.
+- Copy the Client ID, then: `vercel env add GOOGLE_CLIENT_ID production`
+
+**2. Connect the Blob store** (saving fails until this is done)
+- The store `miss-powdersville-content` already exists but is not attached.
+- Vercel dashboard → this project → **Storage** → connect it. That adds
+  `BLOB_READ_WRITE_TOKEN` on its own.
+
+Then redeploy: `vercel deploy --prod`
+
+### Who can edit
+| Env var | Value | Can do |
+|---|---|---|
+| `SUPERADMIN_EMAILS` | wardlawj@apps.anderson1.org | everything, including adding/removing editors |
+| `ADMIN_EMAILS` | coachbroome24@gmail.com | edit appearances and wording |
+
+Extra editors added through the *Who can edit* tab are stored in the blob, not in
+env vars. The two addresses above are baked into env vars so they can always get
+in even if stored content is lost.
+
 ## Deploy
 Push to GitHub, import the repo in Vercel, framework preset "Other". No config needed.
