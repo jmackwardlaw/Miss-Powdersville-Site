@@ -56,9 +56,16 @@ How it fits together:
   strong/em/b/i/br/a. This page carries a donation QR; a compromised editor
   account must not be able to inject script.
 
-### Still to set up
+### Setup — done
 
-**1. Google sign-in** (nothing works until this is done)
+Both steps below are complete. `GET /api/content` reports `storageOk: true`
+and the sign-in button renders, so Google accepts the origins. Kept here in
+case the project is ever rebuilt or the domain changes.
+
+Note: the connected store provides `BLOB_STORE_ID` + OIDC, **not**
+`BLOB_READ_WRITE_TOKEN`. `@vercel/blob` v2 handles both; v0.x does not.
+
+**1. Google sign-in**
 - In <https://console.cloud.google.com> create a project.
 - *APIs & Services → OAuth consent screen*: External, fill in app name and
   support email. Then either add both approved addresses as **Test users**, or
