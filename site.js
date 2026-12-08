@@ -133,12 +133,32 @@
     img.addEventListener("error", placeholder);
   });
 
+  // Photos uploaded through /admin replace whatever is in images/.
+  function applyPhotos(content) {
+    var photos = (content && content.photos) || {};
+    [
+      ["hero", ".hero-photo", "Mattison Broome, Miss Powdersville 2027"],
+      ["about", ".about-photo", "Mattison Broome"]
+    ].forEach(function (slot) {
+      var url = photos[slot[0]];
+      if (typeof url !== "string" || !/^https:\/\//.test(url)) return;
+      var box = document.querySelector(slot[1]);
+      if (!box) return;
+      box.innerHTML = "";                 // clears the "Photo coming soon" placeholder
+      var img = document.createElement("img");
+      img.alt = slot[2];
+      img.src = url;
+      box.appendChild(img);
+    });
+  }
+
   fetch("/api/content", { headers: { accept: "application/json" } })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (content) {
       if (!content || typeof content !== "object") return;
       applyText(content);
       applyAppearances(content);
+      applyPhotos(content);
     })
     .catch(function () { /* defaults in the HTML stand */ });
 })();

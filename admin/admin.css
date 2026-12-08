@@ -122,6 +122,27 @@ input:focus,textarea:focus,.rich:focus{
 .btn-add:hover{background:#fff6f9}
 .empty{color:var(--muted);font-style:italic;margin-bottom:14px}
 
+/* ── photos ── */
+.visually-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.photo-hint{margin:0 0 14px;font-size:.9rem;color:var(--muted)}
+.photo-frame{
+  background:var(--blush);border:1px solid var(--rule);border-radius:8px;
+  min-height:180px;max-width:260px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;margin-bottom:14px;
+}
+.photo-frame img{display:block;width:100%;height:auto}
+.photo-none{color:var(--muted);font-style:italic;font-size:.9rem}
+.photo-pick{
+  display:inline-block;cursor:pointer;font-weight:700;font-size:.95rem;
+  background:#fff;border:2px dashed var(--pink);color:var(--burgundy);
+  border-radius:10px;padding:12px 22px;
+}
+.photo-pick:hover{background:#fff6f9}
+.photo-status{margin:12px 0 0;font-size:.9rem;font-weight:700;min-height:1.2em}
+.photo-status.ok{color:var(--ok)}
+.photo-status.bad{color:var(--bad);font-weight:400;line-height:1.5}
+.photo-status.busy{color:var(--muted)}
+
 /* ── save bar ── */
 .savebar{
   position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;

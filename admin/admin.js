@@ -17,7 +17,7 @@
 
   var state = {
     token: null, role: null, email: null,
-    fields: [], defaults: {}, appearances: [], admins: [], dirty: false
+    fields: [], defaults: {}, appearances: [], admins: [], photos: {}, dirty: false
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -277,6 +277,136 @@
     return row;
   }
 
+  // ── photos ──
+  var PHOTO_SLOTS = [
+    { key: "hero", label: "Main photo", hint: "Top of the page, beside her name. A tall (portrait) photo looks best." },
+    { key: "about", label: "About photo", hint: "Next to her biography. A square-ish photo looks best." }
+  ];
+
+  /* Shrink in the browser before uploading: keeps phone photos well under the
+     request size limit and means the website never serves an 8MB image. */
+  function shrink(file, maxEdge) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var w = img.naturalWidth, h = img.naturalHeight;
+        if (!w || !h) return reject(new Error("That image had no size."));
+        var scale = Math.min(1, maxEdge / Math.max(w, h));
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+        var c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error(
+          "The browser could not open that file. iPhone .HEIC photos often do this — " +
+          "in the Photos app choose Share, then Options, then turn on Most Compatible, " +
+          "or send yourself a JPG copy."
+        ));
+      };
+      img.src = url;
+    });
+  }
+
+  function buildPhotos() {
+    var host = $("photos");
+    host.innerHTML = "";
+    PHOTO_SLOTS.forEach(function (slot) {
+      var row = document.createElement("div");
+      row.className = "row photo-row";
+
+      var head = document.createElement("div");
+      head.className = "row-head";
+      var t = document.createElement("span");
+      t.className = "row-title";
+      t.textContent = slot.label;
+      head.appendChild(t);
+      row.appendChild(head);
+
+      var hint = document.createElement("p");
+      hint.className = "photo-hint";
+      hint.textContent = slot.hint;
+      row.appendChild(hint);
+
+      var frame = document.createElement("div");
+      frame.className = "photo-frame";
+      var current = state.photos[slot.key];
+      if (current) {
+        var img = document.createElement("img");
+        img.src = current;
+        img.alt = slot.label;
+        frame.appendChild(img);
+      } else {
+        var none = document.createElement("span");
+        none.className = "photo-none";
+        none.textContent = "No photo yet";
+        frame.appendChild(none);
+      }
+      row.appendChild(frame);
+
+      var pick = document.createElement("label");
+      pick.className = "photo-pick";
+      pick.textContent = current ? "Choose a different photo" : "Choose a photo";
+      var input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*";
+      input.className = "visually-hidden";
+      pick.appendChild(input);
+      row.appendChild(pick);
+
+      var status = document.createElement("p");
+      status.className = "photo-status";
+      row.appendChild(status);
+
+      input.addEventListener("change", function () {
+        var file = input.files && input.files[0];
+        if (!file) return;
+        status.className = "photo-status busy";
+        status.textContent = "Shrinking photo…";
+        shrink(file, 1600)
+          .then(function (dataUrl) {
+            status.textContent = "Uploading…";
+            return fetch("/api/upload", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                authorization: "Bearer " + state.token
+              },
+              body: JSON.stringify({ slot: slot.key, dataUrl: dataUrl })
+            });
+          })
+          .then(function (r) {
+            return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.data && res.data.error ? res.data.error : "Upload failed.");
+            state.photos[slot.key] = res.data.url;
+            buildPhotos();
+            var fresh = $("photos").querySelectorAll(".photo-status")[
+              PHOTO_SLOTS.indexOf(slot)
+            ];
+            if (fresh) {
+              fresh.className = "photo-status ok";
+              fresh.textContent = "Done — it's on the website now.";
+            }
+          })
+          .catch(function (err) {
+            status.className = "photo-status bad";
+            status.textContent = err.message || "Upload failed.";
+            input.value = "";
+          });
+      });
+
+      host.appendChild(row);
+    });
+  }
+
   // ── editors ──
   function buildPeople() {
     var host = $("people");
@@ -392,6 +522,7 @@
         state.defaults = data.text || {};
         state.appearances = Array.isArray(data.appearances) ? data.appearances.slice() : [];
         state.admins = Array.isArray(data.admins) ? data.admins.slice() : [];
+        state.photos = data.photos && typeof data.photos === "object" ? data.photos : {};
         state.fields = readFields(both[1]);
 
         $("who").textContent = data.email + (data.role === "superadmin" ? " · superadmin" : "");
@@ -401,6 +532,7 @@
         }
         buildAppearances();
         buildText();
+        buildPhotos();
 
         $("gate").hidden = true;
         $("app").hidden = false;
