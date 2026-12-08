@@ -7,12 +7,21 @@ Static one-page site. No build step. Vercel serves it as-is.
 - `styles.css` — the whole design
 - `images/` — drop photos here
 
-## Photos needed
-Two files, nothing else:
-- `images/hero.jpg` — portrait orientation (4:5), crown shot
-- `images/about.jpg` — square (1:1), casual / teaching / dance
+## Photos
 
-Until those exist the slots show a pink gradient with the alt text. Site still works.
+Normally: upload them in **/admin → Photos**. The browser shrinks each photo to a
+1600px long edge and re-encodes it as JPEG before uploading, so a raw phone photo
+is fine. The upload records itself immediately — no Save step.
+
+The two slots are the hero (top of the page, portrait suits it) and the about
+photo (beside the biography, square suits it).
+
+`images/hero.jpg` and `images/about.jpg` are still honoured as committed
+fallbacks if they exist, but an uploaded photo wins. With neither, the slot shows
+a "Photo coming soon" block — never a broken-image icon.
+
+Known limitation: iPhone `.HEIC` files can't be decoded by Chrome, so the upload
+fails with a message explaining how to get a JPG instead. Safari handles them.
 
 ## Before publishing — open items
 
