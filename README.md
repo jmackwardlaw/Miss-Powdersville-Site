@@ -25,6 +25,8 @@ Until those exist the slots show a pink gradient with the alt text. Site still w
    can be screenshotted and re-posted with a swapped code. Worth periodically
    searching for the image elsewhere, and re-exporting from the original flyer if
    the account ever changes. Source flyer: `QR Code.docx`.
+   This repo is public, so the flyer is reachable through GitHub code search as
+   well as from the site itself.
 2. **Statistics need citations.** `#numbers` has a `Sources:` line that is empty.
    Fill it in from DAODAS, America's Health Rankings, SC DPH, and NSDUH.
    Judges and reporters will ask.
